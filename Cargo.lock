@@ -731,7 +731,7 @@ dependencies = [
 
 [[package]]
 name = "mod-buildedit"
-version = "0.1.0"
+version = "0.1.0-26.3"
 dependencies = [
  "egui",
  "egui_dock",

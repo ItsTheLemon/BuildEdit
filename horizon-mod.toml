@@ -1,6 +1,6 @@
 id = "buildedit"
 name = "BuildEdit"
-version = "0.1.0"
+version = "0.1.0-26.3"
 description = "A full-screen world editor inspired by Axiom: select, copy, paint and shape your world, with undo for everything. Independent project, not affiliated with or endorsed by Axiom or Moulberry."
 authors = ["ItsTheLemon"]
 homepage = "https://github.com/ItsTheLemon/horizon-buildedit"
@@ -15,8 +15,8 @@ capabilities = ["registries"]
 [native]
 # Pictures of annotations (tools/build/fetch.rs): only addresses the player typed, from hosts the player allowed.
 http = true
-game = "26.4.1"
-horizon = "0342a42bd8279d6d5ba4b06ef6f3271b797f5667"
+game = "26.3"
+horizon = "c666da0ce8ba97d5542e9d321d40f9df10455e29"
 mixins = "4b21053b491513f3991272cca1898e39889de06c"
 
 # The client's game for the editor, and painting its windows.
