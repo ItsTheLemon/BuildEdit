@@ -2,7 +2,7 @@
 
 # BuildEdit
 
-**A full-screen world editor for Minecraft on [Horizon](https://playhorizon.dev), inspired by Axiom.** Select, copy, paint and shape your world while you fly through it. Undo takes back every step.
+**A building tool for Minecraft, written in Rust and inspired by Axiom.** It opens as a full-screen editor in your world: select, copy, paint and shape your world while you fly through it. Undo takes back every step.
 
 ![Moss painted up a tall wall with the gradient painter](docs/gradient.gif)
 
@@ -10,17 +10,17 @@
 
 ## Download
 
-| Minecraft | Made for | File |
+| Minecraft | Runs on | File |
 |---|---|---|
-| **26.4.1** | Horizon Nightly 2026-12-25 (`0342a42`) | [buildedit-0.1.0.hmod](https://github.com/ItsTheLemon/horizon-buildedit/releases/download/v0.1.0/buildedit-0.1.0.hmod) |
-| **26.3** | Horizon Nightly 2026-12-20 (`c666da0`), developer builds only | [buildedit-0.1.0-26.3.hmod](https://github.com/ItsTheLemon/horizon-buildedit/releases/download/v0.1.0-26.3/buildedit-0.1.0-26.3.hmod) |
+| **26.4.1** | Horizon Nightly 2026-12-25 (`0342a42`) | [buildedit-0.1.0.hmod](https://github.com/ItsTheLemon/BuildEdit/releases/download/v0.1.0/buildedit-0.1.0.hmod) |
+| **26.3** | Horizon Nightly 2026-12-20 (`c666da0`), developer builds only | [buildedit-0.1.0-26.3.hmod](https://github.com/ItsTheLemon/BuildEdit/releases/download/v0.1.0-26.3/buildedit-0.1.0-26.3.hmod) |
 
-Each file works only on the Horizon build it names. Horizon's normal launcher doesn't build mods for 26.3 any more, so the 26.3 file is for people who run their own developer build.
+BuildEdit runs on [Horizon](https://playhorizon.dev), the Rust version of Minecraft: Java Edition. It is not a Fabric or Forge mod. Each file works only on the build it names. The normal launcher doesn't build mods for 26.3 any more, so the 26.3 file is for people who run their own developer build.
 
 ## Install
 
 1. Download the file for your version.
-2. Put it in the `horizon-native-mods` folder of your instance and turn it on in the Horizon launcher.
+2. Put it in the `horizon-native-mods` folder of your instance and turn it on in the launcher.
 3. Start the game. The launcher builds the mod on your computer and asks you to allow native code. Native code can do whatever a program on your computer can do, so only allow mods you trust. All of the source is here.
 
 ## Your first five minutes
@@ -116,9 +116,9 @@ Your settings, blueprints and tools are kept in `config/buildedit/` in the game'
 - This is a first version. Back up a world you care about before large edits.
 - Made and tested on a Mac. Windows and Linux are not tried yet.
 - Chests, signs and beds show as plain boxes until they are placed.
-- See-through water needs a Horizon that can draw it. The official one can't yet.
+- See-through water is not possible on the official builds yet.
 
-Found a bug? [Open an issue](https://github.com/ItsTheLemon/horizon-buildedit/issues) and say what you did, what happened, and which Horizon build you use.
+Found a bug? [Open an issue](https://github.com/ItsTheLemon/BuildEdit/issues) and say what you did, what happened, and which game build you use.
 
 ## Licence and credits
 
@@ -134,6 +134,6 @@ Found a bug? [Open an issue](https://github.com/ItsTheLemon/horizon-buildedit/is
 
 [NOTICE](NOTICE) lists every part and library with its licence.
 
-**About Axiom.** [Axiom](https://axiom.moulberry.com) by Moulberry is the editor that inspired this one, and people who know it will find their way around. BuildEdit is its own program, written in Rust for Horizon. None of the Axiom mod's code, pictures, presets or scripts are in it. Two things follow Moulberry's open-source, MIT-licensed projects: the `.bp` file layout from AxiomPaperPlugin, and the formulas for brush shapes from [AxiomClientAPI](https://github.com/Moulberry/AxiomClientAPI). **File > Import Axiom files** copies your own blueprints and presets from your own computer. Axiom is a name of its owner; it is used here only to say what this mod is inspired by and works with.
+**About Axiom.** [Axiom](https://axiom.moulberry.com) by Moulberry is the editor that inspired this one, and people who know it will find their way around. BuildEdit is its own program, written in Rust. None of the Axiom mod's code, pictures, presets or scripts are in it. Two things follow Moulberry's open-source, MIT-licensed projects: the `.bp` file layout from AxiomPaperPlugin, and the formulas for brush shapes from [AxiomClientAPI](https://github.com/Moulberry/AxiomClientAPI). **File > Import Axiom files** copies your own blueprints and presets from your own computer. Axiom is a name of its owner; it is used here only to say what this mod is inspired by and works with.
 
 BuildEdit is not an official Minecraft product and is not approved by or associated with Mojang or Microsoft.
