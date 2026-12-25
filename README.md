@@ -6,7 +6,7 @@
 
 ![Moss painted up a tall wall with the gradient painter](docs/gradient.gif)
 
-*BuildEdit is an independent project. It is not a port of Axiom, it contains none of Axiom's code or assets, and it is not affiliated with or endorsed by Axiom or Moulberry. More under [Licence and credits](#licence-and-credits).*
+*BuildEdit is an independent project. It is not a port of Axiom, it contains none of the Axiom mod's code or assets, and it is not affiliated with or endorsed by Axiom or Moulberry. More under [Licence and credits](#licence-and-credits).*
 
 ## Download
 
