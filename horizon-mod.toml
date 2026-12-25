@@ -1,0 +1,234 @@
+id = "buildedit"
+name = "BuildEdit"
+version = "0.1.0"
+description = "A full-screen world editor inspired by Axiom: select, copy, paint and shape your world, with undo for everything. Independent project, not affiliated with or endorsed by Axiom or Moulberry."
+authors = ["ItsTheLemon"]
+homepage = "https://github.com/ItsTheLemon/horizon-buildedit"
+issues = "https://github.com/ItsTheLemon/horizon-buildedit/issues"
+license = "LGPL-3.0-or-later AND LGPL-3.0-only AND MIT"
+license_url = "https://www.gnu.org/licenses/lgpl-3.0.html"
+credits = "Parts follow the Horizon port of Litematica (masa, sakura-ryoko) and Horizon itself; blueprint files after AxiomPaperPlugin (Moulberry, MIT). See NOTICE."
+api = "0.2"
+side = "client"
+capabilities = ["registries"]
+
+[native]
+# Pictures of annotations (tools/build/fetch.rs): only addresses the player typed, from hosts the player allowed.
+http = true
+game = "26.4.1"
+horizon = "0342a42bd8279d6d5ba4b06ef6f3271b797f5667"
+mixins = "4b21053b491513f3991272cca1898e39889de06c"
+
+# The client's game for the editor, and painting its windows.
+[[native.module]]
+id = "buildedit_client"
+file = "crates/horizon-client/src/game/interface/client_ambient.rs"
+name = "buildedit_client"
+source = "src/native/client.rs"
+
+# Writes edits in the server's world: beside the game's own bulk edit, whose block entity code it uses.
+[[native.module]]
+id = "buildedit_apply"
+file = "crates/horizon-client/src/game/blocks/block_edits.rs"
+name = "buildedit_apply"
+source = "src/native/apply.rs"
+
+[[native.mixin]]
+id = "frame"
+target = "horizon_client::game::native_hooks::render_frame_pre::Game<'_>::native_render_frame_pre"
+kind = "HEAD"
+helper = "src/native/hook_frame.rs"
+bindings = [{ name = "game", ty = "&mut Game<'_>", value = "&mut *self" }]
+
+[[native.mixin]]
+id = "windows"
+target = "horizon_client::game::screen_backgrounds::Game<'_>::draw_screen_with_post_hook"
+kind = "HEAD"
+helper = "src/native/hook_windows.rs"
+bindings = [
+    { name = "game", ty = "&Game<'_>", value = "self" },
+    { name = "batch", ty = "&mut HudBatch", value = "&mut *batch" },
+]
+
+[[native.mixin]]
+id = "server_level"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_level_tick_pre"
+kind = "HEAD"
+helper = "src/native/hook_server.rs"
+bindings = [{ name = "game", ty = "&mut Game<'_>", value = "&mut *self" }]
+
+# Blocks not placed yet, before the selection and the lines.
+# Before the last save: an edit half written is brought to an end.
+[[native.mixin]]
+id = "stopping"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_server_stopping"
+kind = "HEAD"
+helper = "src/native/hook_stopping.rs"
+bindings = [{ name = "game", ty = "&mut Game<'_>", value = "&mut *self" }]
+
+[[native.mixin]]
+id = "ghosts"
+target = "horizon_mod_render::render::world_drawn"
+kind = "HEAD"
+helper = "src/native/hook_ghosts.rs"
+bindings = [{ name = "world", ty = "&mut WorldDrawn<'_>", value = "&mut *world" }]
+
+[[native.mixin]]
+id = "world"
+target = "horizon_mod_render::render::world_drawn"
+kind = "HEAD"
+helper = "src/native/hook_world.rs"
+bindings = [{ name = "world", ty = "&mut WorldDrawn<'_>", value = "&mut *world" }]
+
+[[native.mixin]]
+id = "needs"
+target = "horizon_mod_render::render::render_needs"
+kind = "HEAD"
+helper = "src/native/hook_needs.rs"
+bindings = [{ name = "needs", ty = "&mut RenderNeeds", value = "&mut *needs" }]
+
+# ---- B: blocks not placed yet
+[[native.module]]
+id = "buildedit_ghosts"
+file = "crates/horizon-client/src/game/interface/client_ambient.rs"
+name = "buildedit_ghosts"
+source = "src/native/ghosts.rs"
+
+# See-through water, only where Horizon can draw it (the file says how it knows).
+[[native.module]]
+id = "buildedit_water"
+file = "crates/horizon-client/src/game/interface/client_ambient.rs"
+name = "buildedit_water"
+source = "src/native/water.rs"
+
+# ---- E: normal play (context menu, switches, builder tools)
+[[native.module]]
+id = "buildedit_ingame"
+file = "crates/horizon-client/src/game/network/remote/mod.rs"
+name = "buildedit_ingame"
+source = "src/native/ingame.rs"
+
+[[native.mixin]]
+id = "ingame_use"
+target = "horizon_client::game::remote::interaction_actions::Game<'_>::remote_use_inner"
+kind = "HEAD"
+cancellable = true
+helper = "src/native/hook_ingame_use.rs"
+bindings = [{ name = "game", ty = "&mut Game<'_>", value = "&mut *self" }, { name = "attempt", ty = "mod_api::InteractionAttempt", value = "attempt" }]
+
+[[native.mixin]]
+id = "ingame_attack"
+target = "horizon_client::game::remote::interaction_actions::Game<'_>::remote_start_attack"
+kind = "HEAD"
+cancellable = true
+helper = "src/native/hook_ingame_attack.rs"
+bindings = [{ name = "game", ty = "&mut Game<'_>", value = "&mut *self" }]
+
+[[native.mixin]]
+id = "ingame_hold"
+target = "horizon_client::game::remote::interaction_actions::Game<'_>::remote_continue_attack"
+kind = "HEAD"
+cancellable = true
+helper = "src/native/hook_ingame_hold.rs"
+bindings = [{ name = "game", ty = "&mut Game<'_>", value = "&mut *self" }, { name = "down", ty = "bool", value = "down" }]
+
+[[native.mixin]]
+id = "ingame_repeat"
+target = "horizon_client::game::remote::input::Game<'_>::remote_held_repeat_click_input"
+kind = "HEAD"
+helper = "src/native/hook_ingame_repeat.rs"
+bindings = [{ name = "game", ty = "&mut Game<'_>", value = "&mut *self" }, { name = "down", ty = "bool", value = "use_down" }]
+
+[[native.mixin]]
+id = "ingame_pick"
+target = "horizon_client::game::remote::<RemoteInputWorld as InteractionWorld>::pick"
+kind = "HEAD"
+cancellable = true
+helper = "src/native/hook_ingame_pick.rs"
+
+[[native.mixin]]
+id = "ingame_reach"
+target = "horizon_client::game::hand::Game<'_>::block_interaction_range"
+kind = "RETURN"
+helper = "src/native/hook_ingame_reach.rs"
+bindings = [{ name = "value", ty = "f64", value = "$value" }]
+
+[[native.mixin]]
+id = "ingame_motion"
+target = "horizon_client::game::remote::tick::Game<'_>::tick_local_player_body"
+kind = "MODIFY_EXPRESSION_VALUE"
+selector = "(player.ground.on_ground, [player.velocity.x, player.velocity.y, player.velocity.z], [player.position.x, player.position.y, player.position.z],)"
+require = 1
+ordinal = 0
+helper = "src/native/hook_ingame_motion.rs"
+bindings = [
+    { name = "before", ty = "(bool, [f64; 3], [f64; 3])", value = "$value" },
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+    { name = "keys", ty = "&Keys", value = "$local_ref:keys:2" },
+]
+
+[[native.mixin]]
+id = "moves"
+target = "horizon_client::game::native_hooks::movement_input::Game<'_>::mod_movement_keys"
+kind = "RETURN"
+helper = "src/native/hook_moves.rs"
+bindings = [{ name = "value", ty = "horizon_client::sprint::Keys", value = "$value" }]
+
+[[native.mixin]]
+id = "ingame_outline"
+target = "horizon_client::game::Game<'_>::outline_boxes"
+kind = "RETURN"
+helper = "src/native/hook_ingame_outline.rs"
+bindings = [{ name = "boxes", ty = "Vec<[f64; 6]>", value = "$value" }, { name = "game", ty = "&Game<'_>", value = "&*self" }, { name = "pos", ty = "[i32; 3]", value = "pos" }]
+
+# Round the layer that draws the hotbar: before it, and before the next one (effects).
+[[native.mixin]]
+id = "ingame_hotbar"
+target = "horizon_client::game::hud::Game<'_>::hud_layers_into"
+kind = "BEFORE_CALL"
+selector = "self.gui_layer"
+ordinal = 1
+require = 16
+helper = "src/native/hook_ingame_hotbar.rs"
+bindings = [{ name = "game", ty = "&mut Game<'_>", value = "&mut *self" }]
+
+[[native.mixin]]
+id = "ingame_hotbar_after"
+target = "horizon_client::game::hud::Game<'_>::hud_layers_into"
+kind = "BEFORE_CALL"
+selector = "self.gui_layer"
+ordinal = 2
+require = 16
+helper = "src/native/hook_ingame_hotbar_after.rs"
+bindings = [{ name = "game", ty = "&mut Game<'_>", value = "&mut *self" }]
+
+# With the editor open other mods hear that the HUD is hidden, as with F1.
+[[native.mixin]]
+id = "hud_hidden"
+target = "horizon_client::game::Game<'_>::prepare_frame_hud"
+kind = "MODIFY_ARG"
+selector = "self.native_gui_render_post"
+argument = 1
+ordinal = 0
+require = 1
+helper = "src/native/hook_hud_hidden.rs"
+bindings = [{ name = "hidden", ty = "bool", value = "$value" }]
+
+# ---- A: least brightness, block gravity
+[[native.mixin]]
+id = "brightness"
+target = "horizon_client::game::sculk::Game<'_>::night_vision_intensity"
+kind = "RETURN"
+helper = "src/native/hook_brightness.rs"
+bindings = [{ name = "value", ty = "f32", value = "$value" }]
+
+[[native.mixin]]
+id = "gravity"
+target = "horizon_client::game::level_access::<GameLevel<'_> as LevelAccess>::before_tick_block"
+kind = "HEAD"
+helper = "src/native/hook_gravity.rs"
+bindings = [
+    { name = "level", ty = "&GameLevel<'_>", value = "&*self" },
+    { name = "state", ty = "BlockStateId", value = "*state" },
+    { name = "handled", ty = "&mut bool", value = "&mut *handled" },
+]
